@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171537">
+  <meta name="description" content="Музыкальный платформер. Прыгай по головам и собирай собственную мелодию.">
+  <title>СКОК! — музыкальный платформер</title>
+  <link rel="icon" href="assets/hero.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="audio.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1 class="wordmark">СКОК!</h1>
+        <p class="capline">Музыкальный платформер</p>
+      </div>
+      <div class="toolbar" aria-label="Управление музыкой">
+        <button type="button" class="transport" id="transport" aria-label="Запустить музыку">
+          <span aria-hidden="true" id="transport-icon">▶</span>
+          <span id="transport-label">Пуск</span>
+        </button>
+        <button type="button" class="auto-button" id="auto" aria-pressed="false" aria-label="Авто, режим композиции">Авто</button>
+        <button type="button" class="clear-button" id="clear" aria-label="Очистить свои ноты">Очистить</button>
+      </div>
+    </header>
+
+    <section class="stage" id="stage" tabindex="-1" aria-label="Игровая сцена">
+      <div class="ambience" aria-hidden="true">
+        <span class="cloud"></span>
+        <span class="cloud"></span>
+        <span class="cloud"></span>
+        <span class="air-wave"></span>
+      </div>
+      <p class="stage-hint" id="stage-hint">
+        <span>Клик по персонажу — выбрать звук</span>
+        <span>Прыжок — записать</span>
+      </p>
+      <svg class="trail" viewBox="0 0 1200 510" preserveAspectRatio="none" aria-hidden="true">
+        <path id="jump-trail" d="" fill="none" stroke="#1b1645" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 13" opacity=".55"/>
+      </svg>
+      <div id="platforms" aria-hidden="true"></div>
+      <button type="button" class="creature" id="drums" data-lane="drums" aria-label="Переключить звук ударных">
+        <img src="assets/drums.svg" alt="" draggable="false">
+        <span class="creature-note" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="creature" id="bass" data-lane="bass" aria-label="Переключить звук баса">
+        <img src="assets/bass.svg" alt="" draggable="false">
+        <span class="creature-note" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="creature" id="melody" data-lane="melody" aria-label="Переключить звук мелодии">
+        <img src="assets/melody.svg" alt="" draggable="false">
+        <span class="creature-note" aria-hidden="true"></span>
+      </button>
+      <img class="hero" id="hero" src="assets/hero.svg" alt="" draggable="false">
+      <div id="sound-effects" aria-hidden="true"></div>
+    </section>
+
+    <div class="touch-controls" aria-label="Управление движением">
+      <button type="button" data-move="left" aria-label="Двигаться влево">←</button>
+      <button type="button" data-move="right" aria-label="Двигаться вправо">→</button>
+      <button type="button" data-move="jump">Прыжок</button>
+    </div>
+
+    <section class="score" aria-label="Восьмишаговый секвенсор">
+      <div class="score-top">
+        <p class="mode-info" id="mode-info">Свободная игра</p>
+        <ol class="section-list" id="section-list" aria-label="Части автокомпозиции" hidden></ol>
+        <span class="tempo" id="tempo">112 BPM</span>
+      </div>
+      <div class="sequencer" id="sequencer"></div>
+      <div class="bottomline">
+        <p class="keyboard-hint"><kbd>←</kbd> <kbd>→</kbd> движение · <kbd>Пробел</kbd> прыжок · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> или название дорожки — прыжок к персонажу</p>
+        <p id="status" class="sr-only" role="status"></p>
+        <label class="volume-control">Громкость <input id="volume" type="range" min="0" max="100" value="72"></label>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
