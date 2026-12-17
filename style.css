@@ -465,6 +465,22 @@ button {
   border-left: 1px solid #92816a;
 }
 
+.start-marker {
+  position: absolute;
+  z-index: 2;
+  padding: .22em .55em;
+  border: 1.5px solid var(--navy);
+  border-radius: 4px;
+  background: var(--yellow);
+  box-shadow: 0 2px 0 var(--navy);
+  font-size: clamp(.58rem, 1.17vw, .96rem);
+  font-weight: 950;
+  line-height: 1;
+  text-transform: uppercase;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
 .touch-controls {
   display: none;
   grid-template-columns: 1fr 1fr minmax(110px, 2fr);
@@ -549,6 +565,29 @@ button {
 }
 
 .sequencer, #sequencer { display: grid; gap: 5px; }
+
+.score-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px clamp(10px, 2vw, 24px);
+  margin: 0;
+  padding: 0;
+  color: var(--cream);
+  font-size: clamp(.7rem, 1.2vw, .84rem);
+  list-style: none;
+}
+
+.score-key li { display: flex; align-items: center; gap: .45em; }
+
+.score-swatch {
+  width: 1.5em;
+  height: .9em;
+  border-radius: 3px;
+  background: var(--navy-light);
+}
+
+.score-swatch.is-live { background: var(--lime); }
+.score-swatch.is-auto { border: 1px dashed var(--lime); background: transparent; }
 
 .lane-row {
   display: grid;
@@ -644,11 +683,15 @@ button.lane-label:active { background-color: #fff0d51c; }
 }
 
 .step:hover::before { filter: brightness(1.23); }
-.step:is(.is-filled, .is-live, [aria-pressed="true"]) { color: var(--navy-deep); }
-.step:is(.is-filled, .is-live, [aria-pressed="true"])::after { opacity: 1; }
+.step.is-live { color: var(--navy-deep); }
+.step:is(.is-auto, .is-live)::after { opacity: 1; }
+.step.is-auto { color: var(--lane-accent); }
+.step.is-auto::after {
+  border: 1px dashed var(--lane-accent);
+  background: transparent;
+}
 .step.is-live::after { box-shadow: 0 0 14px var(--lane-accent, var(--cream)); }
 .step.is-current::before { box-shadow: inset 0 0 0 2px var(--cream); }
-.step.is-current::after { box-shadow: 0 0 14px var(--lane-accent, var(--cream)); }
 .step.is-recorded::before { animation: note-commit 430ms ease-out backwards; }
 .step.is-recorded::after { animation: note-slot 355ms cubic-bezier(.18, .84, .35, 1) both; }
 

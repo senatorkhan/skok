@@ -27,7 +27,7 @@ function Hero({ game }) {
       className={`hero${motionClass}`}
       id="hero"
       src={heroImage}
-      alt=""
+      alt="Лис, которым ты управляешь"
       draggable={false}
       style={{ ...position(x, y, 82, 108), "--facing": facing }}
     />
@@ -51,6 +51,8 @@ function SoundEffects({ effects }) {
 }
 
 function Stage({ game, state, stageRef, focusStage }) {
+  const [startPlatform] = platforms;
+
   return (
     <section
       ref={stageRef}
@@ -58,6 +60,7 @@ function Stage({ game, state, stageRef, focusStage }) {
       id="stage"
       tabIndex={-1}
       aria-label="Игровая сцена"
+      aria-describedby="stage-hint"
       data-playing={state.playing}
       onPointerDown={(event) => {
         if (!event.target.closest("button")) focusStage();
@@ -70,8 +73,8 @@ function Stage({ game, state, stageRef, focusStage }) {
         <span className="air-wave" />
       </div>
       <p className="stage-hint" id="stage-hint">
-        <span>Клик по персонажу — выбрать звук</span>
-        <span>Прыжок — записать</span>
+        <span><strong>Ты управляешь лисом.</strong> Прыгни на зверька, чтобы записать его звук.</span>
+        <span>Нажми на зверька, чтобы сменить и услышать звук.</span>
       </p>
       <svg className="trail" viewBox={`0 0 ${world.width} ${world.height}`} preserveAspectRatio="none" aria-hidden="true">
         <path id="jump-trail" d={state.trail} fill="none" stroke="#1b1645" strokeWidth="4" strokeLinecap="round" strokeDasharray="4 13" opacity=".55" />
@@ -81,6 +84,9 @@ function Stage({ game, state, stageRef, focusStage }) {
           <img key={x} className="platform" src={platformImage} alt="" draggable={false} style={position(x, y - 10, width, 95)} />
         ))}
       </div>
+      <span className="start-marker" style={position(startPlatform.x + startPlatform.width / 2, startPlatform.y + 40)}>
+        Старт
+      </span>
       {Object.entries(creatures).map(([lane, { x, y, width, height }]) => {
         const name = soundName(lane, state.sounds[lane]);
         const classes = ["creature", state.feedback[lane], state.pulses[lane] && "is-sounding"];
@@ -176,10 +182,15 @@ function Score({ game, state, focusStage }) {
               const automatic = notesByStep[index].find((event) => event.lane === lane)?.midi;
               const audible = note ?? automatic;
               const label = `${caption}, шаг ${index + 1}`;
+              const isLive = note !== null;
+              const isAuto = !isLive && automatic !== undefined;
+              const name = audible === undefined ? "" : soundName(lane, audible);
+              const source = isLive ? "твоя нота" : "нота из автокомпозиции";
+              const action = isLive ? "Убрать свою ноту" : isAuto ? "Заменить на выбранный звук" : "Добавить выбранный звук";
               const classes = [
                 "step",
-                audible !== undefined && "is-filled",
-                note !== null && "is-live",
+                isAuto && "is-auto",
+                isLive && "is-live",
                 index === currentStep && "is-current",
                 state.recording[lane] === index && "is-recorded",
               ];
@@ -190,17 +201,23 @@ function Score({ game, state, focusStage }) {
                   key={index}
                   className={classes.filter(Boolean).join(" ")}
                   data-lane={lane}
-                  aria-pressed={note !== null}
-                  aria-label={audible === undefined ? label : `${label}, ${soundName(lane, audible)}`}
+                  aria-pressed={isLive}
+                  aria-label={name ? `${label}, ${name}, ${source}` : `${label}, пауза`}
+                  title={action}
                   onClick={() => game.toggleStep(lane, index)}
                 >
-                  {note === null ? "" : soundName(lane, note)}
+                  {name}
                 </button>
               );
             })}
           </div>
         ))}
       </div>
+      <ul className="score-key" aria-label="Обозначения в секвенсоре">
+        <li><span className="score-swatch" aria-hidden="true" />Пауза</li>
+        <li><span className="score-swatch is-live" aria-hidden="true" />Твоя нота</li>
+        {state.auto && <li><span className="score-swatch is-auto" aria-hidden="true" />Нота из «Авто»</li>}
+      </ul>
       <div className="bottomline">
         <p className="keyboard-hint"><kbd>←</kbd> <kbd>→</kbd> движение · <kbd>Пробел</kbd> прыжок · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> или название дорожки — прыжок к персонажу</p>
         <p id="status" className="sr-only" role="status">{state.status}</p>
